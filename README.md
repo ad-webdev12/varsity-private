@@ -14,6 +14,30 @@
 
 No accounts, no database, nothing saved. The math runs in the browser.
 
+## The AI
+
+Four features run on a small open model (all-MiniLM-L6-v2) **inside your browser**. No API key, no cost, and nothing you type is sent anywhere.
+
+- **Offer reader:** paste a DM. It finds each amount, works out whether it's cash, goods or not for you at all ("we sold $9 million last year"), and fills in the calculator.
+- **Money agent:** ask "what if they paid me cash instead?" The model works out what you mean, then runs the tax engine and shows each step. It never makes up a number.
+- **Clause reader:** a classifier we trained on 371 example lines, on top of the model. It catches bad terms written in words the phrase check doesn't know.
+- **Negotiation practice:** a scripted brand rep pushes, you answer in your own words, and the model judges whether you protected yourself.
+
+This is not a chatbot. The model measures meaning; it doesn't write text.
+
+**How well it works** (`npm run eval`, on lines never used for training):
+
+| Test | Score |
+|---|---|
+| Risky contract lines caught and named | 16 of 19 |
+| Same lines, phrase check alone | 0 of 19 |
+| Fair contract lines left alone | 11 of 14 |
+| Offers read correctly | 5 of 5 |
+| Questions understood | 11 of 12 |
+| Practice replies judged correctly | 7 of 8 |
+
+These are small tests we wrote ourselves, so treat them as a check, not proof. The model is about 23 MB plus a 14 MB runtime, downloaded the first time you use an AI feature.
+
 ## Project layout
 
 ```
@@ -23,12 +47,16 @@ public/                 the website (static, no build step)
   js/tax.js             tax engine (pure functions, unit-tested)
   js/scanner.js         contract check rules
   js/app.js             UI
+  js/ai.js              the four AI features
+  js/ai-worker.js       runs the model off the main thread
+  ai/                   model, runtime and trained clause classifier
   js/motion.js          intro timing, scroll motion, section colors
   img/                  players, drawn balls and textures
   video/                intro and section loops (Mixkit clips, trimmed)
   robots.txt, sitemap.xml, og.jpg
 netlify.toml            publish folder, security headers
 tests/engine.test.mjs   node --test suite
+scripts/                train and test the AI (npm run train, npm run eval)
 ```
 
 ## Deploy to Netlify
@@ -66,7 +94,11 @@ The engine uses **2026 federal figures for a single filer** and treats all NIL i
 
 Simplifications, which the site discloses: state tax is a flat rate the user enters; no QBI deduction (so estimates run high, which is the safe direction for a set-aside); no other income; estimated payments follow the standard 25/50/75/100% schedule, not the annualized method. School revenue-share payments may be reported differently from third-party NIL deals.
 
-The contract check matches phrases. It reads around them ("non-exclusive", "shall not renew") but can still miss unusual wording, so it never calls a contract safe.
+The instant contract check matches phrases, then the AI reads every line. The phrase check reads around them ("non-exclusive", "shall not renew") but can still miss unusual wording, so it never calls a contract safe.
+
+## Credits
+
+Model: [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) (Apache 2.0). Runtime: [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT). Built with help from Claude Code.
 
 ## Footage
 

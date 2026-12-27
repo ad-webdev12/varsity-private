@@ -9,7 +9,7 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 const longDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-const STATES = [
+export const STATES = [
   ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"],
   ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"], ["FL", "Florida"],
   ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"],
@@ -57,10 +57,10 @@ const PRESETS = {
   blank: { state: "TX", deals: [BLANK_DEAL] },
 };
 
-const state = { deals: [], stateCode: "TX", stateRate: 0, year: planYears()[0], analysis: null, scan: null };
+export const state = { deals: [], stateCode: "TX", stateRate: 0, year: planYears()[0], analysis: null, scan: null };
 
 /* ---------- DOM helper: text always goes in as text, never as HTML ---------- */
-function h(tag, attrs = {}, ...children) {
+export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v == null || v === false) continue;
@@ -122,7 +122,7 @@ function setStateCode(code, rate) {
   $("#stateRateBox").hidden = noTax;
 }
 
-function renderRows() {
+export function renderRows() {
   $("#dealRows").replaceChildren(
     ...state.deals.map((deal, i) => {
       const set = (field, read = (el) => el.value) => (e) => {
@@ -155,7 +155,7 @@ function renderRows() {
   );
 }
 
-function render() {
+export function render() {
   const a = analyzeDeals(state.deals, options());
   state.analysis = a;
   renderField(a);
@@ -247,7 +247,7 @@ const federalBill = (a) => a.federal + a.selfEmployment.total;
 // Rounded up: a little extra set aside beats a short April.
 const setAsidePer1000 = (a) => Math.min(1000, Math.ceil((a.setAsideRate * 1000 - 1e-6) / 10) * 10);
 
-function currentPlan(a) {
+export function currentPlan(a) {
   return paymentPlan({ year: state.year, bill: federalBill(a), alreadyPaid: readNumber($("#alreadyPaid")) });
 }
 
@@ -296,7 +296,7 @@ const VERDICTS = {
 const isSerious = (f) => f.severity === "critical" || f.severity === "high";
 const FIRST = 5;
 
-function showCalls({ findings, missing = [], verdict }) {
+export function showCalls({ findings, missing = [], verdict }) {
   const box = $("#verdict");
   const serious = findings.filter(isSerious).length;
   box.classList.toggle("calm", verdict === "ask" || verdict === "unknown");
@@ -309,6 +309,7 @@ function showCalls({ findings, missing = [], verdict }) {
   );
 
   const item = (f) => h("li", { class: isSerious(f) ? "serious" : "", tabindex: "-1" },
+    f.ai && h("p", { class: "ai-tag" }, "Flagged by AI. It can be wrong, so read the line yourself"),
     h("h4", {}, f.title),
     h("p", {}, f.why),
     h("p", { class: "ask" }, h("strong", {}, "Ask them to "), `${f.ask.replace(/\.$/, "")}.`),
@@ -382,6 +383,7 @@ function instantScan() {
   }
   state.scan = scanContract(text);
   showCalls(state.scan);
+  document.dispatchEvent(new CustomEvent("contract-checked", { detail: { text, scan: state.scan } }));
 }
 
 /* ---------- Later ---------- */

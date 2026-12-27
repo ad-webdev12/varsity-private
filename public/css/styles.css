@@ -325,3 +325,38 @@ footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px 80px; 
   .print-memo .flags td:last-child { text-align: left; }
   .print-memo tr { break-inside: avoid; }
 }
+
+/* ---------- AI features ---------- */
+.ai { margin: 0 0 64px; max-width: 860px; }
+.ai h3 { font: italic 800 clamp(38px, 4.4vw, 58px)/1 var(--cut); margin-bottom: 12px; }
+.ai label { display: block; margin-bottom: 10px; }
+.ai textarea, .ai input { width: 100%; min-height: 56px; padding: 14px 18px; border: 0; border-radius: 14px; background: #fffdf8; color: #14201a; }
+.ai textarea { resize: vertical; display: block; }
+.ai textarea::placeholder, .ai input::placeholder { color: #5d665f; }
+.ai-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.ask-line { display: flex; gap: 10px; }
+.ask-line input { flex: 1; min-width: 0; }
+.ai button:disabled { opacity: .55; cursor: wait; transform: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 12px; }
+.chips button { border: 0; padding: 8px 0; min-height: 44px; background: none; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font-size: 17px; }
+.ai-out:not(:empty) { margin-top: 22px; }
+.ai-out > * + * { margin-top: 14px; }
+.answer { font: 700 clamp(28px, 3.2vw, 40px)/1.15 var(--cut); color: var(--lime); }
+.steps { list-style: decimal; padding-left: 24px; font-size: 17px; }
+.read li { margin-bottom: 14px; } .read b { font: 700 30px/1.1 var(--cut); color: var(--lime); }
+.read q { display: block; font-size: 16px; opacity: .85; }
+.ai-tag { font-size: 16px; font-weight: 600; color: #1c3f94; }
+.thinking::after { content: "..."; animation: think 1s infinite alternate; }
+@keyframes think { from { opacity: .2; } to { opacity: 1; } }
+.practice { margin: 90px 0 0; padding: 34px clamp(18px, 4vw, 44px) 40px; border-radius: 26px; background: #1c3f94; color: #fff; }
+.chat { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; margin: 22px 0; }
+.msg { max-width: 80%; padding: 12px 18px; border-radius: 20px; align-self: flex-start; background: #fffdf8; color: #14201a; }
+.msg.you { align-self: flex-end; background: var(--lime); }
+.msg.coach { max-width: 100%; background: none; color: #ffd9a8; padding: 4px 0; font-weight: 600; }
+.msg.coach.good { color: var(--lime); }
+@media (max-width: 700px) { .msg { max-width: 92%; } .ai { margin-bottom: 48px; } }
+@media (prefers-reduced-motion: reduce) { .thinking::after { animation: none; } }
+.ai textarea { height: 170px; min-height: 120px; }
+.agent { margin-top: 64px; }
+.hoops .practice .btn { background: var(--lime); color: #0b1410; }
+.hoops .practice .btn:hover { background: #e6ff7f; }

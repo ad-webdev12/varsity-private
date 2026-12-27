@@ -233,7 +233,7 @@ const EXPECTED = [
   { id: "school-rules", title: "What happens if it conflicts with school rules", pattern: /\b(school|university|college|institution|ncaa|compliance)\b/i },
 ];
 
-const ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
+export const ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
 
 // "not perpetual", "may not use the content in perpetuity", "non-exclusive", "neither party may assign".
 // Stops at joining words, and at verbs where the "not" makes things worse ("may not revoke this perpetual license").
@@ -292,7 +292,7 @@ function normalize(text) {
   return text.replace(/[\u2018\u2019]/g, "'").replace(/\u00a0/g, " ").replace(/([^\n])\n(?!\s*\n)/g, "$1 ");
 }
 
-function splitSentences(text) {
+export function splitSentences(text) {
   const flat = normalize(text);
   const out = [];
   let from = 0;
