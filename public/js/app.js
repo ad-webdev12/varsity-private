@@ -72,6 +72,32 @@ function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+/* ---------- Numbers: anything out of range gets a message and is never used in the math ---------- */
+const MAX_MONEY = 10_000_000;
+function readNumber(input, fallback = 0) {
+  const min = Number(input.min), max = Number(input.max);
+  const raw = input.value.trim();
+  const v = Number(raw);
+  const bad = input.validity.badInput || (raw !== "" && !(v >= min && v <= max));
+  const id = `${input.id}-err`;
+  const old = document.getElementById(id);
+  if (!bad) {
+    old?.remove();
+    input.removeAttribute("aria-describedby");
+    input.removeAttribute("aria-invalid");
+    return raw === "" ? fallback : v;
+  }
+  input.setAttribute("aria-invalid", "true");
+  input.setAttribute("aria-describedby", id);
+  if (!old) {
+    const unit = input.parentElement.classList;
+    const show = (n) => (unit.contains("usd") ? usd(n) : unit.contains("pct") ? `${n}%` : n);
+    input.closest(".deal, .state-row, .dates-controls, .fill")
+      .append(h("span", { class: "err", id, role: "alert" }, `${input.dataset.label} must be between ${show(min)} and ${show(max)}.`));
+  }
+  return fallback;
+}
+
 /* ---------- Deals ---------- */
 const nameOf = (code) => STATES.find(([c]) => c === code)?.[1] ?? code;
 const options = () => ({ stateRate: state.stateRate / 100 });
@@ -92,20 +118,21 @@ function setStateCode(code, rate) {
   state.stateRate = noTax ? 0 : (rate ?? (Number(input.value) || DEFAULT_STATE_RATE));
   $("#stateSelect").value = code;
   input.value = state.stateRate;
+  readNumber(input);
   $("#stateRateBox").hidden = noTax;
 }
 
 function renderRows() {
   $("#dealRows").replaceChildren(
     ...state.deals.map((deal, i) => {
-      const set = (field, parse = (v) => v) => (e) => {
-        deal[field] = parse(e.target.value);
+      const set = (field, read = (el) => el.value) => (e) => {
+        deal[field] = read(e.target);
         render();
       };
       const id = (f) => `deal-${i}-${f}`;
       const field = (f, label, control, cls) => h("div", { class: cls }, h("label", { for: id(f) }, label), control);
       const num = (f, unit) => h("span", { class: `unit ${unit}` },
-        h("input", { id: id(f), type: "number", min: "0", max: f === "agentFeePct" ? "100" : null, step: "any", inputmode: "decimal", value: deal[f], placeholder: "0", oninput: set(f, Number) }));
+        h("input", { id: id(f), type: "number", min: "0", max: f === "agentFeePct" ? "100" : MAX_MONEY, step: "any", inputmode: "decimal", value: deal[f], placeholder: "0", "data-label": f === "agentFeePct" ? "Agent takes" : "Worth", oninput: set(f, (el) => readNumber(el)) }));
       return h("div", { class: "deal", role: "group", "aria-label": `Deal ${i + 1}` },
         h("div", { class: "c-name" },
           field("name", "Who's paying", h("input", { id: id("name"), type: "text", value: deal.name, placeholder: "Local car dealership", maxlength: "60", oninput: set("name") })),
@@ -221,7 +248,7 @@ const federalBill = (a) => a.federal + a.selfEmployment.total;
 const setAsidePer1000 = (a) => Math.min(1000, Math.ceil((a.setAsideRate * 1000 - 1e-6) / 10) * 10);
 
 function currentPlan(a) {
-  return paymentPlan({ year: state.year, bill: federalBill(a), alreadyPaid: Math.max(0, Number($("#alreadyPaid").value) || 0) });
+  return paymentPlan({ year: state.year, bill: federalBill(a), alreadyPaid: readNumber($("#alreadyPaid")) });
 }
 
 function describe(row, plan) {
@@ -269,7 +296,7 @@ const VERDICTS = {
 const isSerious = (f) => f.severity === "critical" || f.severity === "high";
 const FIRST = 5;
 
-function showCalls({ findings, missing = [], verdict, summary, status }) {
+function showCalls({ findings, missing = [], verdict }) {
   const box = $("#verdict");
   const serious = findings.filter(isSerious).length;
   box.classList.toggle("calm", verdict === "ask" || verdict === "unknown");
@@ -277,10 +304,7 @@ function showCalls({ findings, missing = [], verdict, summary, status }) {
     h("h3", {}, VERDICTS[verdict]),
     h("p", {}, findings.length
       ? `We found ${findings.length} ${findings.length === 1 ? "problem" : "problems"}${serious ? `, ${serious} of them serious` : ""}. Have someone you trust read it too.`
-      : summary ? "The AI didn't find a problem. Have someone you trust read it before you sign."
       : `None of the ${RULES.length} problems we look for showed up, but we can miss things. Have someone you trust read it before you sign.`),
-    summary ? h("p", {}, summary) : "",
-    status ? h("p", { id: "aiStatus" }, status) : "",
     findings.length ? h("button", { class: "btn", type: "button", onclick: (e) => copyReply(findings, e.currentTarget) }, "Copy an email asking for changes") : "",
   );
 
@@ -350,49 +374,14 @@ function resetCalls(message = "Find the bad parts fast", detail = `We look for $
   state.scan = null;
 }
 
-function instantScan(status) {
+function instantScan() {
   const text = $("#contractText").value;
   if (text.trim().length < 40) {
     resetCalls("Paste the contract first", "We need at least a few sentences to check.");
-    return false;
+    return;
   }
   state.scan = scanContract(text);
-  showCalls({ ...state.scan, status });
-  return true;
-}
-
-async function deepReview() {
-  if (!instantScan("Claude is reading the whole thing. Give it up to 25 seconds. The problems below are from our quick check.")) return;
-  const text = $("#contractText").value.trim();
-  const btn = $("#deepBtn");
-  btn.disabled = true;
-  btn.textContent = "Reading…";
-  try {
-    const res = await fetch("/api/scan-contract", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "failed");
-    const str = (v) => (typeof v === "string" ? v : "");
-    const findings = (Array.isArray(data.findings) ? data.findings : [])
-      .filter((f) => str(f?.title))
-      .map((f) => ({ severity: ["critical", "high", "medium", "low"].includes(f.severity) ? f.severity : "low", title: f.title, clause: str(f.clause), why: str(f.why), ask: str(f.ask) || "explain this line" }));
-    const verdict = ["stop", "negotiate", "ask"].includes(data.verdict) ? data.verdict : "negotiate";
-    state.scan = { findings, missing: [], verdict };
-    showCalls({ ...state.scan, summary: str(data.summary) || "Claude finished reading." });
-  } catch (err) {
-    const why = {
-      not_configured: "The AI read isn't turned on for this site yet.",
-      busy: "The AI read is busy. Try again in a minute.",
-    }[err.message] ?? "The AI read didn't finish. Try again in a minute.";
-    const status = $("#aiStatus");
-    if (status) status.textContent = `${why} The problems below are from our quick check.`;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Read it with AI";
-  }
+  showCalls(state.scan);
 }
 
 /* ---------- Later ---------- */
@@ -400,13 +389,9 @@ const SEASONS = 4;
 const GROWTH = 0.06;
 
 function renderLater(a) {
-  const read = (id, min, max, fallback) => {
-    const raw = $(id).value;
-    return raw === "" ? fallback : Math.min(max, Math.max(min, Number(raw) || 0));
-  };
-  const age = Math.round(read("#age", 16, 28, 19));
+  const age = Math.round(readNumber($("#age"), 19));
   const years = 30 - age;
-  const annual = Math.max(0, a.cashAfterTax) * (read("#investPct", 0, 100, 0) / 100);
+  const annual = Math.max(0, a.cashAfterTax) * (readNumber($("#investPct")) / 100);
   const path = growthPath({ annual, contributeYears: Math.min(SEASONS, years), totalYears: years, rate: GROWTH });
   const last = path.at(-1);
   const flight = $("#flight");
@@ -474,7 +459,7 @@ function printMemo() {
 $("#stateSelect").append(...STATES.map(([code, name]) => h("option", { value: code }, name)));
 $("#stateSelect").addEventListener("change", (e) => { setStateCode(e.target.value); render(); });
 $("#stateRate").addEventListener("input", (e) => {
-  state.stateRate = Math.min(15, Math.max(0, Number(e.target.value) || 0));
+  state.stateRate = readNumber(e.target);
   render();
 });
 $("#addDeal").addEventListener("click", () => {
@@ -497,7 +482,6 @@ $("#scanBtn").addEventListener("click", () => {
   const calls = $(".calls");
   if (calls.getBoundingClientRect().top > window.innerHeight * 0.6) window.scrollTo({ top: calls.getBoundingClientRect().top + window.scrollY - 90 });
 });
-$("#deepBtn").addEventListener("click", deepReview);
 $("#printMemo").addEventListener("click", printMemo);
 $("#tryReyes").addEventListener("click", () => loadPreset("reyes"));
 

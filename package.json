@@ -6,10 +6,7 @@
   "description": "Free money tool for college athletes: spendable cash, tax dates and contract flags for NIL deals.",
   "scripts": {
     "test": "node --test tests/engine.test.mjs",
-    "dev": "netlify dev"
-  },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0"
+    "dev": "npx netlify-cli dev"
   },
   "engines": {
     "node": ">=22"

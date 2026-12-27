@@ -23,7 +23,7 @@ Each part of the site is a different sport, so it feels like it belongs to athle
 - **Football: see what you'll really keep.** Add your deals and get one number, the cash left after tax and your agent. A field shows where the rest goes. 100 yards is everything they offered.
 - **It tells you what to ask for.** For the truck deal, that's about $4,600 more in cash, which covers the tax on everything.
 - **Track: know when your taxes are due.** See how much to save from each $1,000, and what to pay the IRS on which date.
-- **Basketball: check your contract.** It looks for 25 common problems on your device, explains each one in plain English, shows you the line, and writes an email asking for changes. An optional AI read uses Claude.
+- **Basketball: check your contract.** It looks for 25 common problems on your device, explains each one in plain English, shows you the line, and writes an email asking for changes.
 - **Baseball: see your money grow.** An example of what investing part of the cash could become by age 30.
 - **Soccer: show someone you trust.** Print a summary for a parent, agent or tax preparer.
 
@@ -31,9 +31,8 @@ Each part of the site is a different sport, so it feels like it belongs to athle
 
 - Plain HTML, CSS and JavaScript on Netlify, with no framework and no build step. The scroll motion, bouncing balls and color changes are our own code.
 - A tested tax engine: 2026 federal brackets, standard deduction, self-employment tax with the Social Security cap, and the extra Medicare tax.
-- A contract checker that runs in the browser, so the text stays on your device unless you ask for the AI read.
-- A Netlify Function that calls the Claude API and returns structured results.
-- A strict security policy, no accounts, no storage, and the API key kept on the server.
+- A contract checker that runs in the browser, so the text never leaves your device.
+- A strict security policy, no accounts, no storage and no server code.
 
 ## Challenges
 
@@ -57,11 +56,11 @@ How self-employment tax and estimated payments work, and that a confident wrong 
 
 ## Built with
 
-`html` `css` `javascript` `netlify` `netlify-functions` `claude-api`
+`html` `css` `javascript` `netlify`
 
 ## Disclosure
 
-Built during the hackathon with AI assistance (Claude Code) for code, design and writing. The optional AI contract read uses the Claude API. Sports footage and player cutouts: Mixkit (Free License), edited by us. The quotes in the header are labeled examples, not real reviews. Font: Barlow, from Google Fonts. Estimates are for learning and aren't tax, legal or investment advice. Example athletes and brands are fictional.
+Built during the hackathon with AI assistance (Claude Code) for code, design and writing. Sports footage: Mixkit (Free License), edited by us. The players in the header are AI-generated. The quotes in the header are labeled examples, not real reviews. Font: Barlow, from Google Fonts. Estimates are for learning and aren't tax, legal or investment advice. Example athletes and brands are fictional.
 
 ---
 

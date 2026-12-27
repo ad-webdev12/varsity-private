@@ -114,7 +114,8 @@ export function startScroll() {
   const openers = [...document.querySelectorAll(".opener")].map((el) => ({ el, video: el.querySelector("video"), ball: el.querySelector(".ball") }));
   const drift = [...document.querySelectorAll("[data-drift]")].map((el) => ({ el, box: el.parentElement }));
   const themed = [...document.querySelectorAll("[data-theme]")].map((el) => ({ el, color: el.dataset.theme }));
-  let vh = 0, theme = "", atTop = null, y = window.scrollY, last = 0, running = false;
+  const links = [...nav.querySelectorAll("nav a")];
+  let vh = 0, here = null, theme = "", atTop = null, y = window.scrollY, last = 0, running = false;
 
   // Positions are read once here, so scrolling never has to ask the browser to lay out the page.
   const measure = () => {
@@ -133,7 +134,14 @@ export function startScroll() {
   const draw = () => {
     const now = window.scrollY;
     if (atTop !== now < vh * 0.6) root.classList.toggle("at-top", (atTop = now < vh * 0.6));
-    const { color } = themed.findLast((s) => s.top - now < vh * 0.45) ?? themed[0];
+    const { el: section, color } = themed.findLast((s) => s.top - now < vh * 0.45) ?? themed[0];
+    if (section !== here) {
+      here = section;
+      for (const a of links) {
+        if (a.hash === `#${section.id}`) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      }
+    }
     if (color !== theme) {
       theme = color;
       nav.style.backgroundColor = color;
