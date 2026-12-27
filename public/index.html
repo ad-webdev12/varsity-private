@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Varsity Private</title>
+  <meta name="description" content="Free for college athletes. Add your NIL deals, see how much cash you'll really keep after tax, and check your contract before you sign.">
+  <meta name="theme-color" content="#0b1410">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="video/intro.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#deals">Skip to your deals</a>
+
+  <header class="top" id="nav">
+    <a class="logo" href="#top">Varsity Private</a>
+    <nav aria-label="Sections">
+      <a href="#deals">Your money</a>
+      <a href="#dates">Taxes</a>
+      <a href="#contract">Contract</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Football under the lights, then: issue, promise, how -->
+    <section class="hero" id="top" data-beat="all" data-theme="#0b1410">
+      <video id="matchVideo" muted loop playsinline preload="none" poster="video/tennis.jpg" data-src="video/tennis.mp4" aria-hidden="true" tabindex="-1"></video>
+      <video id="introVideo" muted playsinline preload="auto" poster="video/intro.jpg" data-src="video/intro.mp4" aria-hidden="true" tabindex="-1"></video>
+      <div class="hero-text">
+        <div class="copy">
+          <p class="issue">College athletes are getting paid. Then the tax bill hits.</p>
+          <h1 class="promise">Know what you'll really keep before you sign.</h1>
+          <div class="how">
+            <ol>
+              <li>Add your deals</li>
+              <li>See your real cash</li>
+              <li>Check your contract</li>
+            </ol>
+            <a class="btn" href="#deals">See what I keep</a>
+            <p>Free. No account needed.</p>
+          </div>
+        </div>
+        <div class="rally" id="rally">
+          <img class="bigball" src="img/tennis.svg" alt="" width="400" height="400">
+          <figure class="shot on">
+            <img class="player" src="img/player1-hd.webp" alt="" width="1150" height="1300">
+            <figcaption><b>Example: truck deal</b>"I was about to say yes to a free truck. Then I saw I'd be <strong>$3,059 short</strong> on taxes. So I asked for more cash."</figcaption>
+          </figure>
+          <figure class="shot">
+            <img class="player" src="img/player2-hd.webp" alt="" width="954" height="1249">
+            <figcaption><b>Example: five deals</b>"They offered $101,500. I really keep <strong>$27,675 in cash</strong>. Now I know before I spend it."</figcaption>
+          </figure>
+          <figure class="shot">
+            <img class="player" src="img/player3-hd.webp" alt="" width="630" height="1183">
+            <figcaption><b>Example: sample contract</b>"It said they could use my face <strong>forever</strong>. I sent the email and asked for an end date."</figcaption>
+          </figure>
+          <img class="fly" src="img/tennis.svg" alt="" width="400" height="400">
+        </div>
+      </div>
+      <button class="hero-ctl" type="button" id="introBtn">Skip intro</button>
+    </section>
+
+    <!-- FOOTBALL -->
+    <section class="sport football" id="deals" data-theme="#14532d" aria-labelledby="dealsTitle">
+      <div class="opener">
+        <div class="reel"><video muted loop playsinline preload="none" poster="video/football.jpg" data-src="video/football.mp4" aria-hidden="true" tabindex="-1"></video></div>
+        <img class="ball" data-ball="football" src="img/football.svg" alt="" width="320" height="200">
+        <h2 id="dealsTitle">See what you'll really keep</h2>
+      </div>
+      <div class="ground">
+        <div class="wrap">
+          <div class="examples" role="group" aria-label="Load an example">
+            <button type="button" data-preset="truck">Truck deal</button>
+            <button type="button" data-preset="reyes">Quarterback, 5 deals</button>
+            <button type="button" data-preset="star">Guard in California</button>
+            <button type="button" data-preset="blank">Use my own</button>
+          </div>
+
+          <div class="play">
+            <div class="ledger">
+              <h3>What are they paying you?</h3>
+              <div id="dealRows"></div>
+              <button class="btn btn-soft" type="button" id="addDeal">Add another deal</button>
+              <div class="state-row">
+                <div><label for="stateSelect">Home state</label><select id="stateSelect"></select></div>
+                <div id="stateRateBox"><label for="stateRate">State tax</label><span class="unit pct"><input id="stateRate" type="number" min="0" max="15" step="0.1" inputmode="decimal"></span></div>
+              </div>
+            </div>
+
+            <div class="result">
+              <p class="result-label" id="sCashLabel"></p>
+              <p class="result-num" id="sCash"></p>
+              <p class="result-say" id="advice" role="status"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="drive wrap">
+          <div class="band" id="band" role="img"></div>
+          <img class="spot" id="spot" src="img/football.svg" alt="" width="64" height="40">
+          <div class="yards" aria-hidden="true"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>40</span><span>30</span><span>20</span><span>10</span></div>
+          <p class="over-say" id="overSay">The bright part is tax your cash can't cover.</p>
+          <ul class="key" id="key"></ul>
+          <details class="math">
+            <summary>Show me the math</summary>
+            <dl id="mathRows"></dl>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACK -->
+    <section class="sport track" id="dates" data-theme="#8f2f22" aria-labelledby="datesTitle">
+      <div class="opener">
+        <div class="reel"><video muted loop playsinline preload="none" poster="video/track.jpg" data-src="video/track.mp4" aria-hidden="true" tabindex="-1"></video></div>
+        <h2 id="datesTitle">Know when your taxes are due</h2>
+      </div>
+      <div class="ground">
+        <div class="lanes" data-drift aria-hidden="true"></div>
+        <div class="wrap">
+          <p class="big-say" id="setAside"></p>
+          <div class="dates-controls">
+            <fieldset><legend>I got paid in</legend><div class="seg" id="yearSeg"></div></fieldset>
+            <div><label for="alreadyPaid">Already paid the IRS</label><span class="unit usd"><input id="alreadyPaid" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></div>
+          </div>
+          <ol class="plan" id="plan"></ol>
+          <p class="note" id="datesNote"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BASKETBALL -->
+    <section class="sport hoops" id="contract" data-theme="#1c3f94" aria-labelledby="contractTitle">
+      <div class="opener">
+        <div class="reel"><video muted loop playsinline preload="none" poster="video/basketball.jpg" data-src="video/basketball.mp4" aria-hidden="true" tabindex="-1"></video></div>
+        <img class="ball" data-ball="basketball" src="img/basketball.svg" alt="" width="240" height="240">
+        <h2 id="contractTitle">Check your contract before you sign</h2>
+      </div>
+      <div class="ground">
+        <svg class="court" viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path class="paint" d="M470 0h460v430H470z"/><circle cx="700" cy="430" r="150"/><path d="M160 0v220C160 560 400 790 700 790s540-230 540-570V0"/></svg>
+        <div class="wrap contract-grid">
+          <div class="clip">
+            <div class="paper">
+              <label for="contractText">Paste your contract</label>
+              <textarea id="contractText" maxlength="20000" spellcheck="false" placeholder="Paste all of it here"></textarea>
+            </div>
+            <div class="paper-actions">
+              <button class="btn" type="button" id="scanBtn">Check it</button>
+              <button class="btn btn-soft" type="button" id="loadSample">Try a sample</button>
+              <button class="btn btn-soft" type="button" id="deepBtn">Read it with AI</button>
+            </div>
+            <p class="note">"Check it" never leaves your device. "Read it with AI" sends the text to Claude once, and we don't keep it. Take out names and addresses first.</p>
+          </div>
+          <div class="calls">
+            <div id="verdict" class="verdict" role="status"></div>
+            <ol id="findings" class="findings"></ol>
+            <div id="missing" class="missing" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BASEBALL -->
+    <section class="sport diamond" id="later" data-theme="#1f6fa8" aria-labelledby="laterTitle">
+      <div class="opener">
+        <div class="reel"><video muted loop playsinline preload="none" poster="video/baseball.jpg" data-src="video/baseball.mp4" aria-hidden="true" tabindex="-1"></video></div>
+        <img class="ball" data-ball="baseball" src="img/baseball.svg" alt="" width="240" height="240">
+        <h2 id="laterTitle">See your money grow</h2>
+      </div>
+      <div class="ground">
+        <div class="wrap">
+          <p class="fill">I'm <input id="age" type="number" min="16" max="28" step="1" value="19" inputmode="numeric" aria-label="Age today"> and I'll invest <span class="unit pct"><input id="investPct" type="number" min="0" max="100" step="5" value="25" inputmode="numeric" aria-label="Percent of my cash to invest"></span> of my cash.</p>
+          <p class="big-say" id="laterOut"></p>
+          <button class="btn" type="button" id="tryReyes" hidden>Try the quarterback example</button>
+          <svg class="flight" id="flight" viewBox="0 0 1200 380" role="img" aria-label="Growth of the invested money until age 30"></svg>
+          <p class="note">This is an example, not a promise. It assumes 4 seasons that pay like this one and 6% growth a year. Investments can lose value.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOCCER, NIGHT GAME -->
+    <section class="sport night" id="share" data-theme="#06120c" aria-labelledby="shareTitle">
+      <video muted loop playsinline preload="none" poster="video/soccer.jpg" data-src="video/soccer.mp4" aria-hidden="true" tabindex="-1"></video>
+      <div class="wrap">
+        <h2 id="shareTitle">Show someone you trust</h2>
+        <p>Print your deals, taxes and contract problems for a parent, agent or tax preparer.</p>
+        <button class="btn" type="button" id="printMemo">Print my summary</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="print-memo" id="printArea" aria-hidden="true"></section>
+
+  <footer>
+    <div class="wrap">
+      <p>These are estimates to help you learn, not tax, legal or investment advice. We use 2026 federal numbers for a single person and count every deal as self-employment income. Money from your school, games in other states, scholarships and other jobs can change your numbers, so check with a tax professional.</p>
+      <p>Nothing you type is saved. Example athletes and brands are made up. Header quotes are examples, not real reviews. Clips and players from Mixkit. Built for the Global FinTech Innovation Challenge 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>

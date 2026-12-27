@@ -1,0 +1,17 @@
+{
+  "name": "varsity-private",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Free money tool for college athletes: spendable cash, tax dates and contract flags for NIL deals.",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
