@@ -140,7 +140,7 @@ option { color: #111; background: #fff; }
 .part { position: absolute; top: 0; bottom: 0; overflow: hidden; padding: 26px 26px; white-space: nowrap; font-size: 18px; line-height: 1.35; transition: left .8s cubic-bezier(.2, .9, .25, 1), width .8s cubic-bezier(.2, .9, .25, 1); }
 .part b { display: block; font: 700 38px/1.1 var(--cut); }
 .part.tight > * { visibility: hidden; }
-.p-items { background: #2f8a50; } .p-cash { background: #fff; color: #14532d; } .p-tax { background: #0a2415; } .p-agent { background: #4b6a58; }
+.p-items { background: #2a7d48; } .p-cash { background: #fff; color: #14532d; } .p-tax { background: #0a2415; } .p-agent { background: #4b6a58; }
 .p-over { background: var(--lime); color: #0b1410; }
 .spot { position: absolute; top: -26px; left: 0; width: 64px; height: auto; margin-left: -32px; transition: left .8s cubic-bezier(.2, .9, .25, 1); filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .4)); }
 .yards { display: grid; grid-template-columns: repeat(10, 1fr); font: 700 44px/1 var(--cut); padding-top: 20px; opacity: .55; }

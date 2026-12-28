@@ -118,3 +118,18 @@ test("no matches is never called safe", () => {
   assert.equal(r.verdict, "unknown");
   assert.equal(r.missing.length, 4);
 });
+
+test("AI boxes refuse amounts the calculator would refuse", async () => {
+  const { readOffer, askAgent } = await import("../public/js/ai.js");
+  const embed = async (texts) => texts.map(() => [1]);
+  const ctx = { deals: [{ kind: "cash", value: 100, agentFeePct: 0 }], stateRate: 0, states: [], plan: () => "" };
+  for (const q of ["What if they paid me -$999999 cash?", "What if they offered $99999999999999?", "what if my agent took 900%"]) {
+    const r = await askAgent(embed, q, ctx);
+    assert.equal(r.ok, false, q);
+    assert.match(r.answer, /between/);
+  }
+  const neg = await readOffer(embed, "We will pay you -$999999");
+  assert.deepEqual([neg.deals.length, neg.problems.length], [0, 1]);
+  const range = await readOffer(embed, "-$500 per post");
+  assert.equal(range.problems.length, 0);
+});

@@ -198,9 +198,10 @@
           <form class="ai practice" id="practiceForm">
             <h3>Practice saying no</h3>
             <p>A brand rep makes four pushy offers. Answer in your own words and AI tells you if you protected yourself.</p>
-            <div class="chat" id="chat" role="log" aria-live="polite"></div>
+            <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Practice chat" tabindex="0"></div>
             <label for="practiceText">Your reply</label>
-            <div class="ask-line"><input id="practiceText" type="text" maxlength="300" autocomplete="off" placeholder="Type what you'd say"><button class="btn" type="submit">Send</button></div>
+            <div class="ask-line"><input id="practiceText" type="text" maxlength="300" autocomplete="off" placeholder="Type what you'd say" aria-describedby="practiceErr"><button class="btn" type="submit">Send</button></div>
+            <p class="ai-out" id="practiceErr" role="alert"></p>
           </form>
         </div>
       </div>

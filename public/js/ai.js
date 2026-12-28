@@ -63,29 +63,35 @@ export function mergeFindings(scan, extra) {
 
 /* ---------- 2. Offer reader: a DM or email becomes deals in the calculator ---------- */
 const AMOUNT = /\$\s?(\d[\d,]*(?:\.\d+)?)\s?(k|thousand|m|million)?\b|\b(\d[\d,]*(?:\.\d+)?)\s?(k|thousand|grand|dollars|bucks)\b/gi;
+const MAX = 1e7; // same limit as the calculator's own boxes
+const NEGATIVE = /\S[ \t]+[-\u2212]\$\s?\d|\$\s?[-\u2212]\s?\d/; // "pay you -$500", but not a "-$500" bullet point
 const toNumber = (n, unit = "") => Number(n.replace(/,/g, "")) * (/^(k|t|g)/i.test(unit) ? 1e3 : /^m/i.test(unit) ? 1e6 : 1);
 
 export async function readOffer(embed, text) {
-  const deals = [], ignored = [];
-  const fee = /(\d{1,2}(?:\.\d+)?)\s?(?:%|percent)/i;
+  const deals = [], ignored = [], problems = [];
+  const fee = /(\d+(?:\.\d+)?)\s?(?:%|percent)/i;
   const lines = text.replace(/\u2019/g, "'").split(/(?<=[.!?])\s+|\n+/).filter((s) => s.trim());
   const agentLine = lines.find((s) => /\bagent|\bmanager/i.test(s) && fee.test(s));
-  const agentFeePct = agentLine ? Number(agentLine.match(fee)[1]) : 0;
+  const askedFee = agentLine ? Number(agentLine.match(fee)[1]) : 0;
+  const agentFeePct = askedFee <= 100 ? askedFee : 0;
+  if (askedFee > 100) problems.push("An agent can't take more than 100%, so I left that fee out.");
   for (const line of lines) {
     // One line can hold several offers: "$2,000 cash plus a truck worth $40k".
     for (const part of line.split(/\s*(?:,(?!\d)|;|\bplus\b|\band\b|&|\+)\s*(?=[^,;]*\d)/i)) {
+      if (NEGATIVE.test(part)) { problems.push("I skipped an amount below $0. Pay has to be more than that."); continue; }
       for (const m of part.matchAll(AMOUNT)) {
         const value = toNumber(m[1] ?? m[3], m[2] ?? m[4]);
-        if (!(value > 0 && value <= 1e7)) continue;
+        if (!(value > 0)) continue;
         const [kind] = await classify(embed, PAYMENTS, part);
         if (kind.key === "other") { ignored.push({ value, text: part.trim() }); continue; }
         const [name] = await classify(embed, DEAL_NAMES, part);
         const every = /\b(?:per|a|each|every)\s+month\b|\bmonthly\b/i.test(part) ? Number(text.match(/\b(\d{1,2})\s+months?\b/i)?.[1] ?? 1) : 1;
+        if (value * every > MAX) { problems.push(`I skipped an amount over ${usd(MAX)}. Check it for a typo.`); continue; }
         deals.push({ name: name.score > 0.3 ? name.key : "New offer", kind: kind.key, value: value * every, agentFeePct: kind.key === "cash" ? agentFeePct : 0, from: part.trim(), months: every, score: kind.score });
       }
     }
   }
-  return { deals, ignored };
+  return { deals, ignored, problems: [...new Set(problems)] };
 }
 
 /* ---------- 3. Money agent: understands the question, runs the tax calculator, shows its steps ---------- */
@@ -94,6 +100,9 @@ export const CAN_DO = ["What if they paid me cash instead?", "How much cash shou
 
 export async function askAgent(embed, question, { deals, stateCode, stateRate, states, plan }) {
   const steps = [];
+  const asked = [...question.matchAll(AMOUNT)].map((m) => toNumber(m[1] ?? m[3], m[2] ?? m[4]));
+  if (NEGATIVE.test(question) || asked.some((v) => v > MAX)) return { ok: false, steps, answer: `Use an amount between $0 and ${usd(MAX)}.` };
+  if (Number(question.match(/(\d+(?:\.\d+)?)\s?(?:%|percent)/i)?.[1]) > 100) return { ok: false, steps, answer: "Use a percent between 0% and 100%." };
   const real = deals.filter((d) => Number(d.value) > 0);
   const run = (list, rate = stateRate) => analyzeDeals(list, { stateRate: rate / 100 });
   const ranked = await classify(embed, INTENTS, question);
@@ -113,7 +122,7 @@ export async function askAgent(embed, question, { deals, stateCode, stateRate, s
   };
   const goods = real.filter((d) => d.kind === "inkind");
   const amount = [...question.matchAll(AMOUNT)][0];
-  const percent = question.match(/(\d{1,3}(?:\.\d+)?)\s?(?:%|percent)/i);
+  const percent = question.match(/(\d+(?:\.\d+)?)\s?(?:%|percent)/i);
 
   if (intent === "toCash") {
     if (!goods.length) return { ok: true, steps, answer: "All of your pay is already cash." };
@@ -138,7 +147,7 @@ export async function askAgent(embed, question, { deals, stateCode, stateRate, s
   if (intent === "fee") {
     const none = /\b(no|without|drop|fire)\b/i.test(question);
     if (none || percent) {
-      const p = none ? 0 : Math.min(100, Number(percent[1]));
+      const p = none ? 0 : Number(percent[1]);
       return compare(`with a ${p}% agent fee on cash`, real.map((d) => (d.kind === "cash" ? { ...d, agentFeePct: p } : d)));
     }
     return { ok: true, steps, answer: `Your agent takes ${usd(now.agentFees)} across these deals.` };

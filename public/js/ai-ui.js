@@ -46,8 +46,9 @@ $("#offerForm").addEventListener("submit", (e) => {
   out.replaceChildren();
   if (!text) return out.append(h("p", {}, "Paste the offer first."));
   withAI(e.target, out, async () => {
-    const { deals, ignored } = await readOffer(embed, text);
-    if (!deals.length) return out.append(h("p", {}, "I couldn't find a dollar amount they'd pay you. Ask them to put a number on it."));
+    const { deals, ignored, problems } = await readOffer(embed, text);
+    out.append(...problems.map((t) => h("p", { class: "ai-bad" }, t)));
+    if (!deals.length) return problems.length || out.append(h("p", {}, "I couldn't find a dollar amount they'd pay you. Ask them to put a number on it."));
     out.append(
       h("ul", { class: "read" }, deals.map((d) => h("li", {},
         h("b", {}, `${usd(d.value)} ${d.kind === "cash" ? "cash" : "in goods"}`), ` ${d.name}${d.months > 1 ? `, ${d.months} months` : ""}${d.agentFeePct ? `, agent takes ${d.agentFeePct}%` : ""}`,
@@ -106,7 +107,8 @@ function startPractice() { round = 0; wins = 0; chat.replaceChildren(); say("rep
 $("#practiceForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const box = $("#practiceText"), text = box.value.trim();
-  if (!text) return;
+  $("#practiceErr").textContent = text ? "" : "Type your reply first.";
+  if (!text) return box.focus();
   if (round >= ROUNDS.length) startPractice();
   const r = ROUNDS[round];
   say("you", text);
