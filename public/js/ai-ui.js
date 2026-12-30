@@ -13,6 +13,7 @@ function embed(texts) {
     const failAll = () => { waiting.forEach((p) => p.reject(new Error("AI didn't load"))); waiting.clear(); worker?.terminate(); worker = null; };
     worker.onerror = failAll;
     worker.onmessage = ({ data }) => {
+      if (data.percent !== undefined) return showPercent(data.percent);
       const p = waiting.get(data.id);
       waiting.delete(data.id);
       if (!data.error) return p?.resolve(data.vectors);
@@ -23,12 +24,18 @@ function embed(texts) {
   return new Promise((resolve, reject) => { waiting.set(++nextId, { resolve, reject }); worker.postMessage({ id: nextId, texts }); });
 }
 
-let loaded = false;
+let loaded = false, percent = 0;
+function showPercent(p) {
+  percent = p;
+  document.querySelectorAll(".percent").forEach((el) => { el.textContent = ` ${p}%`; });
+}
 /** Run one AI job: shows progress in `out`, blocks double submits, and reports failures. */
 async function withAI(form, out, job) {
   const buttons = form ? [...form.querySelectorAll("button")] : [];
   buttons.forEach((b) => { b.disabled = true; });
-  const status = h("p", { class: "thinking" }, loaded ? "Thinking" : "Loading the AI onto your device. The first time can take a minute");
+  const status = h("p", { class: "thinking" }, loaded ? "Thinking" : "Loading the AI onto your device. This only happens once.",
+    // Hidden from screen readers, which would otherwise read out every number.
+    loaded ? "" : h("span", { class: "percent", "aria-hidden": "true" }, ` ${percent}%`));
   out.append(status);
   try { await job(); loaded = true; }
   catch (e) { console.warn(e); out.append(h("p", { class: "ai-bad" }, "The AI couldn't load. Check your connection and try again. Everything else still works.")); }

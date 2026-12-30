@@ -257,17 +257,17 @@ footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px 80px; 
   body { font-size: 18px; }
   .wrap, .hero-text, .opener h2 { width: calc(100% - 40px); }
   h1, h2 { font-size: clamp(46px, 14vw, 68px); }
-  .top { padding: 12px 20px; }
+  .top { padding: 10px 20px 6px; flex-direction: column; align-items: stretch; gap: 2px; }
   .logo { font-size: 25px; }
-  .top nav { gap: 18px; font-size: 16.5px; }
-  .top nav a:first-child { display: none; }
+  .top nav { gap: 10px; justify-content: space-between; font-size: 16.5px; }
+  .top nav a { padding: 5px 0 3px; white-space: nowrap; }
   .copy { padding-bottom: 72px; }
   .hero:not(.match) .copy { padding-bottom: 96px; }
   .hero.match .issue { display: none; }
   .hero.match .copy { padding-top: 14px; }
   .hero .promise { font-size: clamp(42px, 12.4vw, 60px); }
   .how { margin-top: 20px; gap: 16px 20px; }
-  .hero-text { padding-top: 70px; }
+  .hero-text { padding-top: 92px; }
   .rally { height: max(270px, calc(100svh - 589px)); }
   .bigball { left: auto; right: -34px; translate: none; width: 250px; }
   .player { left: auto; right: -6px; translate: none; height: 78%; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
@@ -303,7 +303,7 @@ footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px 80px; 
   .flight text { font-size: 44px; }
   footer .wrap { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 350px) { .logo { font-size: 21px; } .top nav { gap: 14px; font-size: 15.5px; } }
+@media (max-width: 350px) { .logo { font-size: 21px; } .top nav { gap: 6px; font-size: 14.5px; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
